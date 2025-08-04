@@ -1,27 +1,24 @@
-import { useEffect } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import api from "../lib/axios";
 import toast from "react-hot-toast";
 import { ArrowLeftIcon, LoaderIcon, Trash2Icon } from "lucide-react";
 
 const NoteDetailPage = () => {
-    const [note, setNote] = useState(null);
+    const [note, setNote] = useState<{ title: string; content: string } | null>(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
     const navigate = useNavigate();
-
     const { id } = useParams();
 
     useEffect(() => {
         const fetchNote = async () => {
             try {
                 const res = await api.get(`/notes/${id}`);
-                console.log(res.data);
                 setNote(res.data);
             } catch (error) {
-                console.log("Error in fetching note", error);
+                console.error("Error fetching note", error);
                 toast.error("Failed to fetch the note");
             } finally {
                 setLoading(false);
@@ -39,14 +36,13 @@ const NoteDetailPage = () => {
             toast.success("Note deleted");
             navigate("/");
         } catch (error) {
-            console.log("Error deleting the note:", error);
+            console.error("Error deleting note:", error);
             toast.error("Failed to delete note");
         }
     };
 
     const handleSave = async () => {
-        // @ts-ignore
-        if (!note.title.trim() || !note.content.trim()) {
+        if (!note?.title.trim() || !note?.content.trim()) {
             toast.error("Please add a title or content");
             return;
         }
@@ -58,14 +54,14 @@ const NoteDetailPage = () => {
             toast.success("Note updated successfully");
             navigate("/");
         } catch (error) {
-            console.log("Error saving the note:", error);
+            console.error("Error saving note:", error);
             toast.error("Failed to update note");
         } finally {
             setSaving(false);
         }
     };
 
-    if (loading) {
+    if (loading || !note) {
         return (
             <div className="min-h-screen bg-base-200 flex items-center justify-center">
                 <LoaderIcon className="animate-spin size-10" />
@@ -127,4 +123,5 @@ const NoteDetailPage = () => {
         </div>
     );
 };
+
 export default NoteDetailPage;
